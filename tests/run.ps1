@@ -78,6 +78,18 @@ function Test-ByteSwap {
     Test-Memory 'bswap.csv' 4294967295 @(0)
 }
 
+function Test-Vectors {
+    Test-Memory 'vector-small.csv' 99 @(
+        0, 0, 16777216, 33554432, 50331648, 67108864, 83886080, 100663296, 117440512, 134217728, 150994944, 0
+    )
+    Test-Memory 'vector-mixed.csv' 99 @(
+        0, 4278190080, 65536, 16842752, 33619968, 4278255616, 131072, 16908288, 2718105600, 262144, 4278648832, 0
+    )
+    Test-Memory 'vector-patterns.csv' 99 @(
+        0, 0, 0, 16777216, 4278648832, 16777216, 4278648832, 4278386688, 262144, 1426391040, 2852519936, 0
+    )
+}
+
 function Test-InvalidInput {
     $source = Join-Path $build 'invalid.csv'
     $binary = Join-Path $build 'invalid.bin'
@@ -109,4 +121,5 @@ Test-InstructionFields
 Test-MachineCode
 Test-MemoryCopy
 Test-ByteSwap
+Test-Vectors
 Test-InvalidInput
