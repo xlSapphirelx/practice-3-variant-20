@@ -35,5 +35,6 @@ struct Instruction {
 };
 
 const InstructionSpec* find_instruction(std::string_view name);
+const InstructionSpec* find_instruction(Opcode opcode);
 
 }

@@ -1,9 +1,12 @@
 #include "assembler.h"
+#include "interpreter.h"
 #include "machine_code.h"
 
+#include <charconv>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace {
@@ -13,6 +16,7 @@ using Arguments = std::vector<std::filesystem::path>;
 void print_help(std::ostream& output) {
     output << "Usage:\n"
            << "  uvm assemble <source.csv> <output.bin> [--test | --test-fields]\n"
+           << "  uvm interpret <input.bin> <dump.xml> <first-address> <last-address>\n"
            << "  uvm --help\n";
 }
 
@@ -32,6 +36,24 @@ void assemble(const Arguments& args) {
     std::cout << "Binary size: " << bytes << " bytes\n";
 }
 
+std::uint32_t parse_address(const std::filesystem::path& argument) {
+    const auto text = argument.u8string();
+    const auto end = text.data() + text.size();
+    std::uint32_t address = 0;
+    const auto result = std::from_chars(text.data(), end, address);
+    if (result.ec != std::errc{} || result.ptr != end) {
+        throw std::runtime_error("invalid memory address '" + text + "'");
+    }
+    return address;
+}
+
+void interpret(const Arguments& args) {
+    if (args.size() != 5) {
+        throw std::runtime_error("interpret requires a program, a dump file and two memory addresses");
+    }
+    uvm::interpret(args[1], args[2], {parse_address(args[3]), parse_address(args[4])});
+}
+
 int run(const Arguments& args) {
     if (args.size() == 1 && args.front() == "--help") {
         print_help(std::cout);
@@ -39,6 +61,10 @@ int run(const Arguments& args) {
     }
     if (!args.empty() && args.front() == "assemble") {
         assemble(args);
+        return 0;
+    }
+    if (!args.empty() && args.front() == "interpret") {
+        interpret(args);
         return 0;
     }
     print_help(std::cerr);

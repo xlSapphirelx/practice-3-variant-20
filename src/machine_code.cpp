@@ -3,6 +3,7 @@
 #include <array>
 #include <fstream>
 #include <stdexcept>
+#include <string>
 
 namespace uvm {
 namespace {
@@ -55,6 +56,33 @@ std::size_t write_machine_code(const std::filesystem::path& destination,
         throw std::runtime_error("cannot write output file '" + destination.u8string() + "'");
     }
     return total;
+}
+
+std::optional<Instruction> read_instruction(std::istream& input) {
+    const auto opcode = input.get();
+    if (opcode == std::char_traits<char>::eof()) {
+        if (input.eof() && !input.bad()) {
+            return std::nullopt;
+        }
+        throw std::runtime_error("cannot read the machine code");
+    }
+    const auto* spec = find_instruction(static_cast<Opcode>(opcode));
+    if (!spec) {
+        throw std::runtime_error("unknown opcode " + std::to_string(opcode));
+    }
+
+    std::uint32_t operand = 0;
+    for (std::size_t index = 1; index < spec->byte_count(); ++index) {
+        const auto byte = input.get();
+        if (byte == std::char_traits<char>::eof()) {
+            throw std::runtime_error(input.bad() ? "cannot read the machine code" : "truncated instruction");
+        }
+        operand |= static_cast<std::uint32_t>(byte) << ((index - 1) * bits_per_byte);
+    }
+    if (operand > spec->operand_limit()) {
+        throw std::runtime_error("nonzero reserved bits");
+    }
+    return Instruction{*spec, operand};
 }
 
 }

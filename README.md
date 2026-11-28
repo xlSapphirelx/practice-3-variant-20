@@ -27,6 +27,8 @@
 .\build.bat
 .\run.bat assemble tests\encoding.csv build\encoding.bin --test-fields
 .\run.bat assemble tests\encoding.csv build\encoding.bin --test
+.\run.bat assemble tests\copy.csv build\copy.bin
+.\run.bat interpret build\copy.bin build\copy.xml 30 32
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run.ps1
 ```
 
@@ -35,3 +37,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run.ps1
 
 Эталоны полей и байтов для `encoding.csv` проверяют функции `Test-InstructionFields` и `Test-MachineCode`.
 [Тесты](tests/run.ps1)
+
+## Выполнение и дамп памяти
+
+Команда `interpret` читает команды из двоичного файла, выполняет их и формирует XML-дамп.
+Стек и память данных находятся отдельно от потока команд. Элементы стека, значения и адреса в памяти
+представлены беззнаковыми 32-битными числами. При запуске стек пуст, а все ячейки содержат ноль.
+Адреса диапазона задаются десятичными числами от 0 до 4 294 967 295. Обе границы входят в дамп.
+
+При ошибке программа выводит сообщение в стандартный поток ошибок и возвращает код 1.
+Ошибки интерпретации содержат смещение команды в байтах. Дамп формируется после успешного выполнения.
+
+Программа [copy.csv](tests/copy.csv) копирует значения из ячеек 20–22 в ячейки 30–32.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<memory>
+  <cell address="30">7</cell>
+  <cell address="31">930</cell>
+  <cell address="32">2047</cell>
+</memory>
+```

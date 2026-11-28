@@ -21,4 +21,13 @@ const InstructionSpec* find_instruction(std::string_view name) {
     return nullptr;
 }
 
+const InstructionSpec* find_instruction(Opcode opcode) {
+    for (const auto& spec : instruction_set) {
+        if (spec.opcode == opcode) {
+            return &spec;
+        }
+    }
+    return nullptr;
+}
+
 }
