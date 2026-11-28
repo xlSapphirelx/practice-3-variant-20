@@ -1,0 +1,14 @@
+push,40
+push,930
+bswap,3
+push,40
+push,43
+load,
+bswap,4
+push,40
+push,1
+bswap,5
+push,45
+load,
+push,2047
+bswap,127

@@ -29,6 +29,8 @@
 .\run.bat assemble tests\encoding.csv build\encoding.bin --test
 .\run.bat assemble tests\copy.csv build\copy.bin
 .\run.bat interpret build\copy.bin build\copy.xml 30 32
+.\run.bat assemble tests\bswap.csv build\bswap.bin
+.\run.bat interpret build\bswap.bin build\bswap.xml 43 45
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run.ps1
 ```
 
@@ -58,3 +60,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run.ps1
   <cell address="32">2047</cell>
 </memory>
 ```
+
+## Операция bswap
+
+`bswap` меняет порядок четырёх байтов 32-битного слова. Например, 930 (`0x000003A2`) становится 2 718 105 600
+(`0xA2030000`). Перед командой положите на стек базовый адрес, затем значение. Команда снимет оба и запишет
+результат в ячейку с адресом `база + B`. Сумма должна помещаться в диапазон адресов.
+
+Программа [bswap.csv](tests/bswap.csv) записывает `bswap(930)` по адресу `40 + 3`, читает его и вторым обменом
+возвращает 930 в ячейку 44. Также она использует `bswap(1)` как базовый адрес и проверяет максимальное смещение 127.

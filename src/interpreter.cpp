@@ -3,6 +3,7 @@
 #include "machine_code.h"
 
 #include <fstream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
@@ -34,6 +35,18 @@ Word read_cell(const Memory& memory, Word address) {
     return cell == memory.end() ? 0 : cell->second;
 }
 
+constexpr Word swap_bytes(Word value) {
+    return ((value & 0x000000FFu) << 24) | ((value & 0x0000FF00u) << 8)
+         | ((value & 0x00FF0000u) >> 8) | ((value & 0xFF000000u) >> 24);
+}
+
+Word indexed_address(Word base, Word offset) {
+    if (base > std::numeric_limits<Word>::max() - offset) {
+        throw std::runtime_error("base plus offset exceeds the memory address range");
+    }
+    return base + offset;
+}
+
 void execute(const Instruction& instruction, State& state) {
     switch (instruction.spec.opcode) {
     case Opcode::push:
@@ -50,8 +63,12 @@ void execute(const Instruction& instruction, State& state) {
         state.memory[address] = value;
         break;
     }
-    case Opcode::bswap:
-        throw std::runtime_error("bswap is not implemented at this stage");
+    case Opcode::bswap: {
+        const auto value = pop(state);
+        const auto base = pop(state);
+        state.memory[indexed_address(base, instruction.operand)] = swap_bytes(value);
+        break;
+    }
     }
 }
 

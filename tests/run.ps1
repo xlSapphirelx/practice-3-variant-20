@@ -72,6 +72,12 @@ function Test-MemoryCopy {
     Test-Memory 'copy.csv' 19 @(0, 7, 930, 2047, 0, 0, 0, 0, 0, 0, 0, 7, 930, 2047, 0)
 }
 
+function Test-ByteSwap {
+    Test-Memory 'bswap.csv' 42 @(0, 2718105600, 930, 16777216, 0)
+    Test-Memory 'bswap.csv' 16777343 @(4278648832)
+    Test-Memory 'bswap.csv' 4294967295 @(0)
+}
+
 function Test-InvalidInput {
     $source = Join-Path $build 'invalid.csv'
     $binary = Join-Path $build 'invalid.bin'
@@ -90,6 +96,10 @@ function Test-InvalidInput {
     Assert-UvmError @('interpret', $binary, $dump, '0', '1') 'at byte 3: unknown opcode 0'
     [IO.File]::WriteAllBytes($binary, [byte[]]@(0x6B))
     Assert-UvmError @('interpret', $binary, $dump, '0', '1') 'at byte 0: stack underflow'
+    [IO.File]::WriteAllBytes($binary, [byte[]]@(0x2C, 0x01, 0x00, 0xB6, 0x00))
+    Assert-UvmError @('interpret', $binary, $dump, '0', '1') 'at byte 3: stack underflow'
+    [IO.File]::WriteAllBytes($binary, [byte[]]@(0xB6, 0x80))
+    Assert-UvmError @('interpret', $binary, $dump, '0', '1') 'at byte 0: nonzero reserved bits'
     Assert-UvmError @('interpret', $binary, $dump, '1', '0') 'expected an increasing or single-address range'
     Assert-UvmError @('interpret', $binary, $dump, '0', '4294967296') 'invalid memory address'
     Write-Host 'PASS: invalid source, machine code, stack and dump range'
@@ -98,4 +108,5 @@ function Test-InvalidInput {
 Test-InstructionFields
 Test-MachineCode
 Test-MemoryCopy
+Test-ByteSwap
 Test-InvalidInput
