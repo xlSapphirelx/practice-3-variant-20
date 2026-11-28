@@ -15,6 +15,9 @@
 | `store` | 163 | Пустое поле | Снять значение, затем адрес и записать значение по этому адресу |
 | `bswap` | 182 | 0–127 | Снять значение, затем базу. Записать значение с обратным порядком байтов по адресу база + B |
 
+Поле A всегда занимает первый байт команды. Поле B занимает 11 бит у `push` и 7 бит у `bswap`.
+Байты B идут от младшего к старшему. Свободные биты заполняются нулями.
+
 ## Сборка и проверка
 
 В Windows требуется Visual Studio или Build Tools с компонентом «Разработка классических приложений на C++».
@@ -23,7 +26,12 @@
 ```powershell
 .\build.bat
 .\run.bat assemble tests\encoding.csv build\encoding.bin --test-fields
+.\run.bat assemble tests\encoding.csv build\encoding.bin --test
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run.ps1
 ```
 
-Эталон полей для `encoding.csv` приведён в проверке `Test-InstructionFields`. [Тест](tests/run.ps1)
+Команда `assemble` записывает двоичный файл и сообщает его размер в байтах. Режим `--test-fields` выводит
+также поля A и B, режим `--test` выводит байты каждой команды. `--help` выводит справку.
+
+Эталоны полей и байтов для `encoding.csv` проверяют функции `Test-InstructionFields` и `Test-MachineCode`.
+[Тесты](tests/run.ps1)

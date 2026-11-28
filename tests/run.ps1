@@ -21,10 +21,21 @@ function Assert-Text([string[]]$Actual, [string[]]$Expected, [string]$Label) {
 }
 
 function Test-InstructionFields {
-    $expected = @('A=44, B=930', 'A=107', 'A=163', 'A=182, B=27')
+    $expected = @('A=44, B=930', 'A=107', 'A=163', 'A=182, B=27', 'Binary size: 7 bytes')
     $actual = Invoke-Uvm @('assemble', $encodingSource, $encodingBinary, '--test-fields')
     Assert-Text $actual $expected 'Instruction fields'
     Write-Host 'PASS: instruction fields'
 }
 
+function Test-MachineCode {
+    $expected = @('0x2C, 0xA2, 0x03', '0x6B', '0xA3', '0xB6, 0x1B', 'Binary size: 7 bytes')
+    $actual = Invoke-Uvm @('assemble', $encodingSource, $encodingBinary, '--test')
+    Assert-Text $actual $expected 'Displayed machine code'
+    $actualHex = [BitConverter]::ToString([IO.File]::ReadAllBytes($encodingBinary))
+    Assert-Text $actualHex '2C-A2-03-6B-A3-B6-1B' 'Binary file'
+    Assert-Text (Invoke-Uvm @('assemble', $encodingSource, $encodingBinary)) 'Binary size: 7 bytes' 'Normal mode'
+    Write-Host 'PASS: machine code and file size'
+}
+
 Test-InstructionFields
+Test-MachineCode
